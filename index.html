@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arranz Guitars — Guitarras de Concierto Hechas a Mano</title>
+<meta name="description" content="Guitarras de concierto hechas a mano. Estructura flotante innovadora. Buenos Aires, Argentina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --ink: #0d0b08;
+    --bone: #f0ead8;
+    --cream: #f8f4ea;
+    --gold: #c8a96e;
+    --gold-light: #e4c98a;
+    --rust: #8b3a1e;
+    --wood: #5c3317;
+    --glass: rgba(240,234,216,0.05);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink);
+    color: var(--bone);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  .cursor { position: fixed; top:0; left:0; z-index:9999; pointer-events:none; }
+  .cursor-dot { width:8px; height:8px; background:var(--gold); border-radius:50%; transform:translate(-50%,-50%); transition:transform .1s; }
+  .cursor-ring { width:36px; height:36px; border:1px solid rgba(200,169,110,.45); border-radius:50%; transform:translate(-50%,-50%); transition:all .18s ease; }
+  .cursor-dot,.cursor-ring { position:absolute; }
+  body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { transform:translate(-50%,-50%) scale(1.8); background:rgba(200,169,110,.07); }
+
+  /* NOISE */
+  body::before { content:''; position:fixed; inset:0; z-index:1; opacity:.03; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:200px; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:26px 60px; display:flex; align-items:center; justify-content:space-between; transition:background .4s, padding .4s; }
+  nav.scrolled { background:rgba(13,11,8,.93); backdrop-filter:blur(20px); padding:16px 60px; border-bottom:1px solid rgba(200,169,110,.12); }
+  .nav-logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; letter-spacing:.18em; color:var(--gold); text-decoration:none; }
+  .nav-logo em { font-style:italic; }
+  .nav-links { display:flex; gap:44px; list-style:none; }
+  .nav-links a { color:var(--bone); text-decoration:none; font-size:11px; letter-spacing:.24em; text-transform:uppercase; opacity:.65; transition:opacity .2s,color .2s; position:relative; }
+  .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .3s; }
+  .nav-links a:hover { opacity:1; color:var(--gold); }
+  .nav-links a:hover::after { transform:scaleX(1); }
+  .nav-cta { padding:9px 24px; border:1px solid var(--gold); color:var(--gold)!important; opacity:1!important; transition:background .3s!important; }
+  .nav-cta:hover { background:var(--gold)!important; color:var(--ink)!important; }
+  .nav-cta::after { display:none!important; }
+
+  /* HERO */
+  #hero { min-height:100vh; display:flex; align-items:center; padding:0 60px; position:relative; overflow:hidden; }
+  .hero-bg { position:absolute; inset:0;
+    background: radial-gradient(ellipse 55% 70% at 72% 50%, rgba(92,51,23,.28) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 55% at 80% 18%, rgba(200,169,110,.07) 0%, transparent 55%),
+                linear-gradient(160deg,#0d0b08 0%,#100e09 40%,#140f09 100%); }
+  .hero-img-right { position:absolute; right:0; top:0; bottom:0; width:46%; overflow:hidden; }
+  .hero-img-right img { width:100%; height:100%; object-fit:cover; object-position:center; opacity:.22; }
+  .hero-img-right::after { content:''; position:absolute; inset:0; background:linear-gradient(to right, var(--ink) 0%, transparent 40%); }
+  .hero-line { position:absolute; left:56px; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,transparent,var(--gold) 30%,var(--gold) 70%,transparent); opacity:.22; }
+  .hero-content { position:relative; z-index:2; max-width:720px; }
+  .hero-eyebrow { font-size:11px; letter-spacing:.38em; text-transform:uppercase; color:var(--gold); margin-bottom:26px; opacity:0; animation:fadeUp 1s .3s forwards; display:flex; align-items:center; gap:16px; }
+  .hero-eyebrow::before { content:''; display:inline-block; width:36px; height:1px; background:var(--gold); }
+  h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(68px,9.5vw,138px); line-height:.9; letter-spacing:.025em; color:var(--bone); opacity:0; animation:fadeUp 1.2s .5s forwards; margin-bottom:12px; }
+  h1 .gold { color:var(--gold); }
+  .hero-subtitle { font-family:'Cormorant Garamond',serif; font-size:clamp(18px,2.2vw,26px); font-style:italic; font-weight:300; color:rgba(240,234,216,.52); margin-bottom:16px; opacity:0; animation:fadeUp 1s .8s forwards; letter-spacing:.04em; }
+  .hero-award { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); opacity:0; animation:fadeUp 1s .95s forwards; margin-bottom:40px; display:flex; align-items:center; gap:10px; }
+  .hero-award::before { content:'✦'; font-size:9px; }
+  .hero-desc { font-size:15px; line-height:1.85; color:rgba(240,234,216,.48); max-width:460px; opacity:0; animation:fadeUp 1s 1.05s forwards; margin-bottom:50px; }
+  .hero-actions { display:flex; gap:18px; align-items:center; opacity:0; animation:fadeUp 1s 1.2s forwards; }
+  .btn-primary { padding:15px 38px; background:var(--gold); color:var(--ink); font-size:11px; letter-spacing:.22em; text-transform:uppercase; text-decoration:none; font-weight:500; transition:background .3s,transform .2s; display:inline-block; }
+  .btn-primary:hover { background:var(--gold-light); transform:translateY(-2px); }
+  .btn-ghost { padding:15px 38px; border:1px solid rgba(200,169,110,.4); color:var(--gold); font-size:11px; letter-spacing:.22em; text-transform:uppercase; text-decoration:none; transition:border-color .3s,background .3s; }
+  .btn-ghost:hover { border-color:var(--gold); background:rgba(200,169,110,.06); }
+  .scroll-indicator { position:absolute; bottom:36px; left:60px; display:flex; align-items:center; gap:12px; font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:rgba(240,234,216,.28); opacity:0; animation:fadeUp 1s 1.6s forwards; }
+  .scroll-line { width:1px; height:48px; background:linear-gradient(to bottom,var(--gold),transparent); animation:scrollPulse 2s infinite; }
+  @keyframes scrollPulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+  .hero-stats { position:absolute; right:60px; bottom:56px; display:flex; gap:44px; opacity:0; animation:fadeUp 1s 1.4s forwards; }
+  .stat { text-align:center; }
+  .stat-number { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:300; color:var(--gold); display:block; line-height:1; }
+  .stat-label { font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:rgba(240,234,216,.32); margin-top:5px; display:block; }
+
+  /* MARQUEE */
+  .marquee-wrap { overflow:hidden; border-top:1px solid rgba(200,169,110,.14); border-bottom:1px solid rgba(200,169,110,.14); padding:16px 0; background:rgba(200,169,110,.025); }
+  .marquee-track { display:flex; gap:56px; animation:marquee 28s linear infinite; white-space:nowrap; }
+  .marquee-item { font-family:'Cormorant Garamond',serif; font-size:17px; font-style:italic; color:rgba(200,169,110,.38); letter-spacing:.06em; flex-shrink:0; display:flex; align-items:center; gap:56px; }
+  .marquee-item::after { content:'✦'; color:var(--gold); font-style:normal; font-size:11px; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* SECTIONS */
+  section { position:relative; z-index:2; }
+  .section-label { font-size:10px; letter-spacing:.42em; text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .section-label::before { content:''; width:28px; height:1px; background:var(--gold); }
+  h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(38px,4.8vw,68px); font-weight:300; line-height:1.1; color:var(--bone); margin-bottom:22px; }
+  h2 em { font-style:italic; color:var(--gold); }
+
+  /* BIOGRAPHY */
+  #biografia { padding:120px 60px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+  .bio-photos { display:grid; grid-template-columns:1fr 1fr; gap:6px; position:relative; }
+  .bio-photos img { width:100%; aspect-ratio:3/4; object-fit:cover; }
+  .bio-photos .main-photo { grid-column:1/-1; aspect-ratio:4/3; }
+  .bio-tag { position:absolute; top:20px; left:-14px; background:var(--gold); color:var(--ink); font-size:9px; letter-spacing:.28em; text-transform:uppercase; padding:7px 18px; writing-mode:vertical-rl; transform:rotate(180deg); font-weight:500; }
+  .bio-ornament { position:absolute; bottom:-16px; right:-16px; width:100px; height:100px; border:1px solid rgba(200,169,110,.28); border-radius:50%; pointer-events:none; }
+  .bio-content {}
+  .bio-quote { font-family:'Cormorant Garamond',serif; font-size:clamp(18px,2vw,25px); font-style:italic; font-weight:300; color:rgba(200,169,110,.72); line-height:1.55; margin-bottom:34px; padding-left:22px; border-left:2px solid rgba(200,169,110,.28); }
+  .bio-text { font-size:14.5px; line-height:1.95; color:rgba(240,234,216,.58); margin-bottom:18px; }
+  .bio-signature { font-family:'Cormorant Garamond',serif; font-size:34px; font-style:italic; color:var(--gold); opacity:.55; margin-top:32px; }
+
+  /* INNOVACION */
+  #innovacion { padding:120px 60px; background:linear-gradient(180deg,var(--ink) 0%,#0f0c07 50%,var(--ink) 100%); }
+  .innov-header { text-align:center; margin-bottom:72px; }
+  .innov-header p { color:rgba(240,234,216,.42); font-size:15px; line-height:1.8; max-width:560px; margin:0 auto; }
+  .innov-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .innov-card { padding:52px 38px; background:var(--glass); border:1px solid rgba(200,169,110,.07); position:relative; overflow:hidden; transition:background .4s; }
+  .innov-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(to right,transparent,var(--gold),transparent); transform:scaleX(0); transition:transform .5s; }
+  .innov-card:hover { background:rgba(200,169,110,.04); }
+  .innov-card:hover::before { transform:scaleX(1); }
+  .innov-number { font-family:'Bebas Neue',sans-serif; font-size:76px; color:rgba(200,169,110,.05); line-height:1; position:absolute; top:14px; right:22px; transition:color .4s; }
+  .innov-card:hover .innov-number { color:rgba(200,169,110,.09); }
+  .innov-icon { width:44px; height:44px; margin-bottom:26px; stroke:var(--gold); fill:none; stroke-width:1; }
+  .innov-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:300; color:var(--bone); margin-bottom:14px; line-height:1.2; }
+  .innov-desc { font-size:13.5px; line-height:1.88; color:rgba(240,234,216,.43); }
+
+  /* GALERIA */
+  #galeria { padding:120px 60px; }
+  .gallery-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:52px; }
+  .gallery-masonry { columns:3; column-gap:6px; }
+  .gallery-masonry .gitem { break-inside:avoid; margin-bottom:6px; position:relative; overflow:hidden; cursor:pointer; display:block; }
+  .gallery-masonry .gitem img { width:100%; display:block; transition:transform .6s cubic-bezier(.4,0,.2,1); }
+  .gallery-masonry .gitem:hover img { transform:scale(1.04); }
+  .gallery-masonry .gitem .g-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(13,11,8,.7) 0%,transparent 55%); opacity:0; transition:opacity .4s; display:flex; align-items:flex-end; padding:20px; }
+  .gallery-masonry .gitem:hover .g-overlay { opacity:1; }
+  .g-caption { font-family:'Cormorant Garamond',serif; font-size:16px; font-style:italic; color:var(--bone); }
+
+  /* Lightbox */
+  .lightbox { position:fixed; inset:0; z-index:500; background:rgba(13,11,8,.96); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .35s; }
+  .lightbox.open { opacity:1; pointer-events:all; }
+  .lightbox img { max-width:88vw; max-height:88vh; object-fit:contain; }
+  .lb-close { position:absolute; top:24px; right:32px; color:var(--bone); font-size:36px; cursor:pointer; opacity:.5; transition:opacity .2s; background:none; border:none; }
+  .lb-close:hover { opacity:1; }
+  .lb-prev, .lb-next { position:absolute; top:50%; transform:translateY(-50%); background:none; border:1px solid rgba(200,169,110,.3); color:var(--gold); font-size:22px; padding:12px 18px; cursor:pointer; transition:background .2s,border-color .2s; }
+  .lb-prev { left:24px; }
+  .lb-next { right:24px; }
+  .lb-prev:hover, .lb-next:hover { background:rgba(200,169,110,.1); border-color:var(--gold); }
+
+  /* MODELOS / SHOP */
+  #modelos { padding:120px 60px; background:#0a0804; }
+  .modelos-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:70px; }
+  .modelo-block { margin-bottom:80px; }
+  .modelo-block:last-child { margin-bottom:0; }
+  .modelo-inner { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
+  .modelo-inner.reverse { direction:rtl; }
+  .modelo-inner.reverse > * { direction:ltr; }
+  .modelo-photos { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .modelo-photos img { width:100%; aspect-ratio:2/3; object-fit:cover; cursor:pointer; transition:opacity .3s; }
+  .modelo-photos img:hover { opacity:.85; }
+  .modelo-photos .full-w { grid-column:1/-1; aspect-ratio:16/9; }
+  .modelo-info { padding-top:12px; }
+  .modelo-badge { display:inline-block; padding:5px 16px; border:1px solid rgba(200,169,110,.35); color:var(--gold); font-size:10px; letter-spacing:.28em; text-transform:uppercase; margin-bottom:24px; }
+  .modelo-name { font-family:'Cormorant Garamond',serif; font-size:clamp(34px,4vw,56px); font-weight:300; color:var(--bone); line-height:1.1; margin-bottom:18px; }
+  .modelo-specs { margin-bottom:28px; }
+  .spec-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid rgba(200,169,110,.08); font-size:13px; }
+  .spec-key { color:var(--gold); text-transform:uppercase; letter-spacing:.18em; font-size:10px; min-width:120px; padding-top:2px; }
+  .spec-val { color:rgba(240,234,216,.6); line-height:1.5; }
+  .modelo-desc { font-size:14px; line-height:1.9; color:rgba(240,234,216,.5); margin-bottom:32px; }
+  .modelo-price { font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:300; color:var(--gold); margin-bottom:8px; }
+  .modelo-price-note { font-size:11px; color:rgba(240,234,216,.3); letter-spacing:.08em; margin-bottom:28px; }
+  .foto-credit { font-size:11px; color:rgba(240,234,216,.25); margin-top:8px; letter-spacing:.1em; }
+
+  /* PRECIOS ENCARGO */
+  #encargo { padding:120px 60px; }
+  .encargo-inner { display:grid; grid-template-columns:1fr 1fr; gap:80px; }
+  .opciones-list { list-style:none; margin-bottom:32px; }
+  .opciones-list li { padding:12px 0; border-bottom:1px solid rgba(200,169,110,.08); font-size:14px; color:rgba(240,234,216,.58); display:flex; align-items:flex-start; gap:12px; line-height:1.6; }
+  .opciones-list li::before { content:'—'; color:var(--gold); flex-shrink:0; }
+  .opciones-extra { margin-top:20px; }
+  .opciones-extra h4 { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; }
+
+  /* FAQ */
+  #faq { padding:120px 60px; background:#0a0804; }
+  .faq-inner { max-width:820px; margin:0 auto; }
+  .faq-item { border-bottom:1px solid rgba(200,169,110,.1); }
+  .faq-q { width:100%; background:none; border:none; color:var(--bone); text-align:left; padding:26px 0; font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:300; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px; transition:color .2s; }
+  .faq-q:hover { color:var(--gold); }
+  .faq-arrow { font-size:20px; color:var(--gold); transition:transform .3s; flex-shrink:0; }
+  .faq-q.open .faq-arrow { transform:rotate(45deg); }
+  .faq-a { max-height:0; overflow:hidden; transition:max-height .45s ease, padding .3s; }
+  .faq-a.open { max-height:400px; padding-bottom:24px; }
+  .faq-a p { font-size:14px; line-height:1.9; color:rgba(240,234,216,.52); }
+  .faq-a ul { margin-top:10px; padding-left:0; list-style:none; }
+  .faq-a ul li { font-size:13.5px; line-height:1.8; color:rgba(240,234,216,.5); padding:3px 0; padding-left:16px; position:relative; }
+  .faq-a ul li::before { content:'·'; position:absolute; left:0; color:var(--gold); }
+
+  /* CONTACT */
+  #contacto { padding:120px 60px; display:grid; grid-template-columns:1fr 1fr; gap:96px; align-items:start; }
+  .contact-info {}
+  .contact-detail { display:flex; align-items:flex-start; gap:18px; margin-bottom:34px; padding-bottom:34px; border-bottom:1px solid rgba(200,169,110,.08); }
+  .contact-detail:last-of-type { border-bottom:none; }
+  .contact-icon { width:40px; height:40px; flex-shrink:0; border:1px solid rgba(200,169,110,.2); display:flex; align-items:center; justify-content:center; stroke:var(--gold); fill:none; }
+  .contact-label { font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); margin-bottom:5px; }
+  .contact-value { font-family:'Cormorant Garamond',serif; font-size:19px; color:var(--bone); font-weight:300; }
+  .contact-value a { color:var(--bone); text-decoration:none; transition:color .2s; }
+  .contact-value a:hover { color:var(--gold); }
+  .contact-sub { font-size:12px; color:rgba(240,234,216,.32); margin-top:3px; }
+  .form-group { margin-bottom:22px; }
+  .form-group label { display:block; font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); margin-bottom:9px; }
+  .form-group input, .form-group textarea, .form-group select { width:100%; background:rgba(240,234,216,.03); border:1px solid rgba(200,169,110,.14); color:var(--bone); padding:13px 16px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:300; outline:none; transition:border-color .3s,background .3s; -webkit-appearance:none; appearance:none; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:rgba(200,169,110,.5); background:rgba(200,169,110,.04); }
+  .form-group textarea { min-height:130px; resize:vertical; }
+  .form-group select { cursor:pointer; }
+  .form-group select option { background:#1a1208; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .btn-submit { width:100%; padding:17px; background:var(--gold); color:var(--ink); border:none; font-family:'DM Sans',sans-serif; font-size:11px; letter-spacing:.24em; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background .3s,transform .2s; margin-top:6px; }
+  .btn-submit:hover { background:var(--gold-light); transform:translateY(-2px); }
+
+  /* FOOTER */
+  footer { padding:56px 60px; border-top:1px solid rgba(200,169,110,.1); display:flex; align-items:center; justify-content:space-between; }
+  .footer-logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; letter-spacing:.14em; color:var(--gold); }
+  .footer-logo em { font-style:italic; }
+  .footer-copy { font-size:11.5px; color:rgba(240,234,216,.22); letter-spacing:.06em; }
+  .footer-social { display:flex; gap:22px; }
+  .footer-social a { font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:rgba(240,234,216,.28); text-decoration:none; transition:color .2s; }
+  .footer-social a:hover { color:var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity:0; transform:translateY(36px); transition:opacity .8s ease,transform .8s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-delay-1 { transition-delay:.12s; }
+  .reveal-delay-2 { transition-delay:.24s; }
+  .reveal-delay-3 { transition-delay:.38s; }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:38px; right:38px; z-index:600; background:var(--gold); color:var(--ink); padding:16px 30px; font-size:12px; letter-spacing:.1em; transform:translateY(100px); opacity:0; transition:all .4s ease; pointer-events:none; }
+
+  /* DIVIDER */
+  .ornament-divider { text-align:center; color:rgba(200,169,110,.22); font-size:16px; letter-spacing:10px; padding:16px; }
+
+  /* PROCESS */
+  #proceso { padding:110px 60px; }
+  .proceso-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative; margin-top:64px; }
+  .proceso-steps::before { content:''; position:absolute; top:27px; left:13%; right:13%; height:1px; background:linear-gradient(to right,transparent,var(--gold) 20%,var(--gold) 80%,transparent); opacity:.18; }
+  .proceso-step { padding:0 28px 0 0; }
+  .step-dot { width:54px; height:54px; border:1px solid rgba(200,169,110,.28); border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:26px; position:relative; background:var(--ink); }
+  .step-dot-inner { width:7px; height:7px; background:var(--gold); border-radius:50%; }
+  .step-num { font-family:'Cormorant Garamond',serif; font-size:12px; color:var(--gold); position:absolute; top:-18px; right:-8px; font-weight:300; }
+  .step-title { font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:300; color:var(--bone); margin-bottom:10px; }
+  .step-desc { font-size:13px; line-height:1.82; color:rgba(240,234,216,.38); }
+
+  @media(max-width:900px) {
+    nav { padding:18px 20px; }
+    nav.scrolled { padding:13px 20px; }
+    .nav-links { display:none; }
+    #hero { padding:90px 20px 60px; }
+    .hero-stats { right:20px; bottom:20px; gap:20px; }
+    .stat-number { font-size:26px; }
+    .hero-img-right { width:100%; opacity:.1; }
+    #biografia { grid-template-columns:1fr; padding:72px 20px; gap:40px; }
+    #innovacion { padding:72px 20px; }
+    .innov-grid { grid-template-columns:1fr; }
+    #galeria { padding:72px 20px; }
+    .gallery-masonry { columns:2; }
+    #modelos { padding:72px 20px; }
+    .modelos-header { flex-direction:column; align-items:flex-start; gap:16px; }
+    .modelo-inner, .modelo-inner.reverse { grid-template-columns:1fr; direction:ltr; }
+    #encargo { padding:72px 20px; }
+    .encargo-inner { grid-template-columns:1fr; gap:40px; }
+    #faq { padding:72px 20px; }
+    #contacto { grid-template-columns:1fr; padding:72px 20px; gap:48px; }
+    #proceso { padding:72px 20px; }
+    .proceso-steps { grid-template-columns:1fr 1fr; gap:36px; }
+    footer { flex-direction:column; gap:20px; text-align:center; padding:36px 20px; }
+    .scroll-indicator { left:20px; }
+    .hero-line { left:18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor"><div class="cursor-dot"></div><div class="cursor-ring"></div></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Arranz <em>Guitars</em></a>
+  <ul class="nav-links">
+    <li><a href="#biografia">Historia</a></li>
+    <li><a href="#galeria">Galería</a></li>
+    <li><a href="#modelos">Modelos</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contacto" class="nav-cta">Encargar</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <div class="hero-img-right">
+    <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2024-05-28-at-23.49.33-1-1.jpeg" alt="Arranz Guitar" loading="eager">
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Lutier Argentino · Buenos Aires</div>
+    <h1>ARRANZ<br><span class="gold">GUITARS</span></h1>
+    <p class="hero-subtitle">Guitarras de concierto hechas a mano</p>
+    <p class="hero-award">🏆 Primer Premio de Luthería 2022</p>
+    <p class="hero-desc">Una fusión de guitarras de fines del siglo XVIII con ingeniería avanzada. Una estructura flotante en la tapa armónica que desafía toda convención.</p>
+    <div class="hero-actions">
+      <a href="#modelos" class="btn-primary">Ver Modelos</a>
+      <a href="#biografia" class="btn-ghost">Mi Historia</a>
+    </div>
+  </div>
+  <div class="scroll-indicator"><div class="scroll-line"></div>Descubrir</div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-number">7</span><span class="stat-label">Guitarras por año</span></div>
+    <div class="stat"><span class="stat-number">1°</span><span class="stat-label">Premio Luthería 2022</span></div>
+    <div class="stat"><span class="stat-number">∞</span><span class="stat-label">Resonancia</span></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Hecho a Mano en Argentina</div>
+    <div class="marquee-item">Estructura Flotante Innovadora</div>
+    <div class="marquee-item">Tradición e Innovación</div>
+    <div class="marquee-item">Envíos Nacionales e Internacionales</div>
+    <div class="marquee-item">Hecho a Mano en Argentina</div>
+    <div class="marquee-item">Estructura Flotante Innovadora</div>
+    <div class="marquee-item">Tradición e Innovación</div>
+    <div class="marquee-item">Envíos Nacionales e Internacionales</div>
+    <div class="marquee-item">Hecho a Mano en Argentina</div>
+    <div class="marquee-item">Estructura Flotante Innovadora</div>
+    <div class="marquee-item">Tradición e Innovación</div>
+    <div class="marquee-item">Envíos Nacionales e Internacionales</div>
+  </div>
+</div>
+
+<!-- BIOGRAFIA -->
+<section id="biografia">
+  <div class="bio-photos reveal">
+    <div class="bio-tag">Lutier · Bs. As.</div>
+    <img class="main-photo" src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2024-05-28-at-23.49.33-1-1.jpeg" alt="Pablo Arranz Luthier" loading="lazy">
+    <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2024-05-28-at-23.49.33-1.jpeg" alt="Pablo Arranz" loading="lazy">
+    <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2024-05-28-at-23.49.33-3.jpeg" alt="Pablo Arranz taller" loading="lazy">
+    <div class="bio-ornament"></div>
+  </div>
+
+  <div class="bio-content">
+    <div class="section-label reveal">Mi Historia</div>
+    <h2 class="reveal">Un viaje hacia<br>el <em>sonido</em></h2>
+    <blockquote class="bio-quote reveal reveal-delay-1">
+      "Cuando estás con el formón tallando las espinetas, piensa que estás tallando las espinetas, y no tengas miedo si marcas la tapa."
+      <footer style="margin-top:10px; font-size:13px; opacity:.6; font-style:normal;">— Francisco Estrada Gómez, maestro lutier</footer>
+    </blockquote>
+    <p class="bio-text reveal reveal-delay-2">
+      Mi viaje con las guitarras comenzó como autodidacta. Desde chico siempre estuve en contacto con la madera en la carpintería de mi padre José. Tengo recuerdos de construir una guitarra cuadrada alrededor de los 10 años con mi hermano. La curiosidad con respecto a la construcción de la guitarra crecía cada vez más, estaba descubriendo mi vocación, mi verdadera pasión.
+    </p>
+    <p class="bio-text reveal reveal-delay-2">
+      Mi verdadera transformación comenzó bajo la tutela de Francisco Estrada Gómez, pionero de la luthería argentina conocido por sus innovaciones y visión adelantada. Sus guitarras siempre fueron espléndidas, marcaron parte de la historia de la música tradicional argentina. Siempre me estaba motivando a que haga pruebas, sostenía que no hay que seguir al pie de la letra todo lo que dice el maestro.
+    </p>
+    <p class="bio-text reveal reveal-delay-3">
+      Francisco me enseñó a NO TENER MIEDO DE INNOVAR… esto me llevó a hacer descubrimientos en la guitarra que jamás me hubiera imaginado.
+    </p>
+    <div class="bio-signature reveal">Pablo Arranz</div>
+  </div>
+</section>
+
+<!-- INNOVACION -->
+<section id="innovacion">
+  <div class="innov-header">
+    <div class="section-label reveal" style="justify-content:center;">El Sistema Arranz</div>
+    <h2 class="reveal" style="text-align:center;">Sonido innovador.<br><em>Una estructura flotante</em></h2>
+    <p class="reveal" style="margin-top:16px;">Al estudiar cada guitarra en profundidad me iba dando cuenta de cómo se conformaba cada sonido. Decidí ir más allá: el momento de la idea fue un destello — plantear la construcción desde una nueva estructura flotante.</p>
+  </div>
+  <div class="innov-grid">
+    <div class="innov-card reveal">
+      <span class="innov-number">01</span>
+      <svg class="innov-icon" viewBox="0 0 48 48"><path d="M24 4 L44 44 L4 44 Z"/><circle cx="24" cy="24" r="8"/><line x1="24" y1="4" x2="24" y2="44"/></svg>
+      <h3 class="innov-title">Estructura Flotante</h3>
+      <p class="innov-desc">Las láminas transversales son fundamentales para generar islas transversales en la tapa. Esto aumenta la proyección del instrumento dejando un espacio totalmente sin contacto — una vibración libre y un balance tonal completo.</p>
+    </div>
+    <div class="innov-card reveal reveal-delay-1">
+      <span class="innov-number">02</span>
+      <svg class="innov-icon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M6 24 Q24 8 42 24 Q24 40 6 24"/><line x1="24" y1="6" x2="24" y2="42"/></svg>
+      <h3 class="innov-title">Maderas Seleccionadas</h3>
+      <p class="innov-desc">Trabajo con maderas importadas y nacionales: Palisandro de India, Jacarandá, Abeto, Cedro Rojo, Ébano, Algarrobo, Guayubira, Nogal, Plátano, Kiri, Guayacán e Itín. Cada madera escogida por su tono, resonancia y carácter.</p>
+    </div>
+    <div class="innov-card reveal reveal-delay-2">
+      <span class="innov-number">03</span>
+      <svg class="innov-icon" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="2"/><path d="M8 24 L24 8 L40 24 L24 40 Z" fill="none"/><circle cx="24" cy="24" r="5"/></svg>
+      <h3 class="innov-title">Ecualizacion a Medida</h3>
+      <p class="innov-desc">Hoy la ecualización y la forma en que sale el sonido son a gusto del guitarrista: agudos definidos, graves profundos, sustain, proyección, afinación precisa, comodidad, sensibilidad. Todo concentrado en una obra exclusiva.</p>
+    </div>
+  </div>
+
+  <!-- Hunab Ku feature -->
+  <div style="margin-top:64px; display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center;" class="reveal">
+    <div>
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/img_5339-1.jpg" alt="Roseta Hunab Ku" style="width:100%; display:block;">
+    </div>
+    <div>
+      <div class="section-label" style="margin-bottom:20px;">Ornamentación</div>
+      <h3 style="font-family:'Cormorant Garamond',serif; font-size:42px; font-weight:300; color:var(--bone); margin-bottom:16px; line-height:1.1;">Hunab <em style="color:var(--gold); font-style:italic;">Ku</em></h3>
+      <p style="font-size:14.5px; line-height:1.9; color:rgba(240,234,216,.55);">Esta roseta representa un emblema de unidad, dualidad y movimiento eterno. Es el símbolo del corazón de la galaxia en la cosmovisión maya, un puente entre la tierra y las estrellas. Cada detalle ornamental es propio del modelo y refleja el compromiso de Pablo con la belleza como extensión del sonido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA -->
+<section id="galeria">
+  <div class="gallery-header">
+    <div>
+      <div class="section-label reveal">Galería</div>
+      <h2 class="reveal">Los <em>instrumentos</em></h2>
+    </div>
+    <a href="#contacto" class="btn-ghost reveal">Solicitar encargo</a>
+  </div>
+
+  <div class="gallery-masonry reveal">
+    <div class="gitem" onclick="openLightbox(0)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/462565709_1048969186730119_4703468494068320410_n.jpg" alt="Arranz Guitar" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Arranz Guitars</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(1)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.10.jpeg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Espinetas Flotantes</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(2)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3048.jpg" alt="Modelo Tradicional" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Modelo Tradicional</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(3)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-3.jpeg" alt="Detalle" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Detalle de construcción</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(4)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3090.jpg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Cuerpo resonante</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(5)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-1.jpeg" alt="Guitarra de concierto" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Guitarra de concierto</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(6)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3083.jpg" alt="Detalle mástil" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Diapasón de jacarandá</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(7)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-2.jpeg" alt="Guitarra" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Construcción artesanal</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(8)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3059.jpg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Serie Tradicional</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(9)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2025-08-18-at-18.33.05.jpeg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Cuerpo completo</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(10)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2025-08-18-at-18.33.08.jpeg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Tapa armónica</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(11)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.12-1.jpeg" alt="Guitarra" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Arranz Guitars</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(12)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.11-2-1.jpeg" alt="Guitarra" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Detalle puente</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(13)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.11-1-1.jpeg" alt="Guitarra Arranz" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Vista lateral</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(14)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.10-1-1.jpeg" alt="Guitarra" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Arranz Guitars</div></div>
+    </div>
+    <div class="gitem" onclick="openLightbox(15)">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/fondo-2.jpeg" alt="Guitarra fondo" loading="lazy">
+      <div class="g-overlay"><div class="g-caption">Fondo del instrumento</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELOS -->
+<section id="modelos">
+  <div class="modelos-header">
+    <div>
+      <div class="section-label reveal">Descubrí los Modelos</div>
+      <h2 class="reveal">Dos visiones del <em>sonido</em></h2>
+    </div>
+    <p class="reveal" style="max-width:340px; color:rgba(240,234,216,.4); font-size:13.5px; line-height:1.85;">Construyo 7 guitarras por año. Cada instrumento es una obra exclusiva diseñada en conversación con el guitarrista.</p>
+  </div>
+
+  <!-- Modelo 1 -->
+  <div class="modelo-block reveal">
+    <div class="modelo-inner">
+      <div class="modelo-photos">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3048.jpg" alt="Modelo Tradicional" loading="lazy" onclick="openLightbox(2)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3059.jpg" alt="Modelo Tradicional" loading="lazy" onclick="openLightbox(8)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3083.jpg" alt="Modelo Tradicional detalle" loading="lazy" onclick="openLightbox(6)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3090.jpg" alt="Modelo Tradicional" loading="lazy" onclick="openLightbox(4)">
+        <p class="foto-credit" style="grid-column:1/-1;">Fotografía: Ariel Micheletti</p>
+      </div>
+      <div class="modelo-info">
+        <div class="modelo-badge">Modelo 01</div>
+        <h3 class="modelo-name">Tradicional<br><em style="color:var(--gold); font-style:italic;">Mejorado</em></h3>
+        <p class="modelo-desc">Una reinterpretación del instrumento clásico con mejoras estructurales y sonoras. Ideal para guitarristas que buscan la calidez de la tradición con la proyección de la innovación.</p>
+        <div class="modelo-specs">
+          <div class="spec-item"><span class="spec-key">Fondo y Aros</span><span class="spec-val">Algarrobo — Prosopis Nigra (Arg)</span></div>
+          <div class="spec-item"><span class="spec-key">Tapa</span><span class="spec-val">Cedro</span></div>
+          <div class="spec-item"><span class="spec-key">Diapasón</span><span class="spec-val">Jacarandá</span></div>
+          <div class="spec-item"><span class="spec-key">Puente</span><span class="spec-val">Guayubira (Arg)</span></div>
+          <div class="spec-item"><span class="spec-key">Maderas opcionales</span><span class="spec-val">Palisandro de India, Abeto, Red Cedar, Ébano, Nogal, Plátano, Kiri, Guayacán, Itín</span></div>
+        </div>
+        <a href="#contacto" class="btn-primary">Encargar este modelo</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="ornament-divider">✦ ✦ ✦</div>
+
+  <!-- Modelo 2 -->
+  <div class="modelo-block reveal">
+    <div class="modelo-inner reverse">
+      <div class="modelo-photos">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.10.jpeg" alt="Espinetas Flotantes" loading="lazy" onclick="openLightbox(1)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-3.jpeg" alt="Espinetas Flotantes" loading="lazy" onclick="openLightbox(3)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-1.jpeg" alt="Espinetas Flotantes detalle" loading="lazy" onclick="openLightbox(5)">
+        <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-2.jpeg" alt="Espinetas Flotantes" loading="lazy" onclick="openLightbox(7)">
+      </div>
+      <div class="modelo-info">
+        <div class="modelo-badge" style="border-color:rgba(200,169,110,.6); color:var(--gold-light);">Modelo 02 — Exclusivo</div>
+        <h3 class="modelo-name">Espinetas<br><em style="color:var(--gold); font-style:italic;">Flotantes</em></h3>
+        <p class="modelo-desc">El sistema más avanzado de Pablo. Las láminas transversales crean islas sonoras que liberan la vibración de la tapa de manera nunca antes vista. Reconocida por guitarristas consagrados y galardonada con el Primer Premio de Luthería 2022.</p>
+        <div class="modelo-specs">
+          <div class="spec-item"><span class="spec-key">Fondo y Aros</span><span class="spec-val">Palisandro de India</span></div>
+          <div class="spec-item"><span class="spec-key">Tapa</span><span class="spec-val">Pino o Cedro</span></div>
+          <div class="spec-item"><span class="spec-key">Diapasón</span><span class="spec-val">Ébano</span></div>
+          <div class="spec-item"><span class="spec-key">Puente</span><span class="spec-val">Jacarandá</span></div>
+          <div class="spec-item"><span class="spec-key">Ornamentación</span><span class="spec-val">Propia del modelo — Roseta Hunab Ku</span></div>
+        </div>
+        <a href="#contacto" class="btn-primary">Encargar este modelo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso">
+  <div class="section-label reveal">Cómo se hace</div>
+  <h2 class="reveal">De la <em>madera</em><br>al sonido</h2>
+  <div class="proceso-steps">
+    <div class="proceso-step reveal">
+      <div class="step-dot"><div class="step-dot-inner"></div><span class="step-num">01</span></div>
+      <h3 class="step-title">Consulta</h3>
+      <p class="step-desc">Pablo conversa con el guitarrista para conocer su repertorio, estilo y necesidades específicas. Esta conversación define todo lo que sigue.</p>
+    </div>
+    <div class="proceso-step reveal reveal-delay-1">
+      <div class="step-dot"><div class="step-dot-inner"></div><span class="step-num">02</span></div>
+      <h3 class="step-title">Diseño</h3>
+      <p class="step-desc">Se diseña el instrumento a medida: proporciones de la caja, sistema estructural, selección de maderas, y todos los detalles estéticos y sonoros.</p>
+    </div>
+    <div class="proceso-step reveal reveal-delay-2">
+      <div class="step-dot"><div class="step-dot-inner"></div><span class="step-num">03</span></div>
+      <h3 class="step-title">Construcción</h3>
+      <p class="step-desc">Pablo construye el instrumento completamente a mano en su taller de Buenos Aires. Construye 7 guitarras por año, cada una una obra exclusiva.</p>
+    </div>
+    <div class="proceso-step reveal reveal-delay-3">
+      <div class="step-dot"><div class="step-dot-inner"></div><span class="step-num">04</span></div>
+      <h3 class="step-title">Entrega</h3>
+      <p class="step-desc">La guitarra se entrega con setup completo. Envíos nacionales por Vía Cargo, envíos internacionales por DHL.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ENCARGO -->
+<section id="encargo" style="background:#0a0804; padding:120px 60px;">
+  <div class="section-label reveal">Personalización</div>
+  <h2 class="reveal">Hacé tu <em>guitarra</em></h2>
+  <div class="encargo-inner" style="margin-top:48px;">
+    <div class="reveal">
+      <p style="font-size:14.5px; line-height:1.9; color:rgba(240,234,216,.55); margin-bottom:32px;">En el modelo tradicional se puede construir con maderas importadas o nacionales. El modelo innovador está construido de Palisandro de la India, Red Cedar y Ébano, con roseta y ornamentación propia del modelo.</p>
+      <h4 style="font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); margin-bottom:18px;">Podés elegir</h4>
+      <ul class="opciones-list">
+        <li>Longitud de la escala</li>
+        <li>Referencias en el diapasón</li>
+        <li>Ancho y espesor del mástil</li>
+        <li>Distancia entre cuerdas</li>
+        <li>Boca auxiliar en el aro</li>
+        <li>Tipo de madera (importada o nacional)</li>
+        <li>Acabado de concierto o de estudio</li>
+      </ul>
+      <div class="opciones-extra">
+        <h4>Con costo adicional</h4>
+        <ul class="opciones-list">
+          <li>Roseta personalizada</li>
+          <li>Clavijeros artesanales</li>
+          <li>Estuche de fibra</li>
+          <li>Guitarras con más cuerdas</li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.06.jpeg" alt="Construcción guitarra" style="width:100%; display:block; margin-bottom:16px;" loading="lazy">
+      <img src="https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/fondo-2.jpeg" alt="Fondo guitarra" style="width:100%; display:block;" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="section-label reveal">Preguntas Frecuentes</div>
+    <h2 class="reveal">Todo lo que<br>querés <em>saber</em></h2>
+    <div style="margin-top:52px;">
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Qué cualidades tímbricas tienen las guitarras?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <p>Mis guitarras ofrecen una muy buena separación de voces, un sustain prolongado y un timbre equilibrado.</p>
+          <ul>
+            <li><strong style="color:var(--gold);">Cedro:</strong> sonido más redondo y cálido.</li>
+            <li><strong style="color:var(--gold);">Abeto:</strong> sonido más brillante, con agudos más filosos.</li>
+          </ul>
+          <p style="margin-top:10px;">La elección depende del repertorio y la sensibilidad del intérprete. La selección de la madera de la tapa es muy particular del oído de cada uno.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Qué sistemas constructivos utilizás?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <p>Trabajo con tapa tradicional y también con mi propio sistema de espinetas flotantes, que permiten una vibración más libre y un balance tonal muy completo.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Cómo envejecen las guitarras con el paso del tiempo?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <p>Construyo pensando en la durabilidad: el doble zócalo y las barras transversales en la tapa refuerzan la estructura para que la guitarra se mantenga estable durante toda su vida. Con los años, la madera gana madurez sonora y el instrumento se vuelve aún más expresivo.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Qué acabados ofrecés?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <ul>
+            <li><strong style="color:var(--gold);">De concierto:</strong> generalmente utilizo poliuretano brillante con tapa mate, resaltando la estética y el carácter del instrumento.</li>
+            <li><strong style="color:var(--gold);">De estudio:</strong> aplico un acabado satinado con terminación open-pore (poro abierto), que conserva naturalidad y ligereza.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Las guitarras se adaptan al repertorio y al estilo del intérprete?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <p>Sí. Antes de construir, converso con el guitarrista para conocer su repertorio, estilo y necesidades específicas. Mis guitarras responden tanto a una ejecución suave como a una interpretación intensa, ofreciendo versatilidad y completitud.</p>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Puedo pedir un diseño adaptado a mis manos?
+          <span class="faq-arrow">+</span>
+        </button>
+        <div class="faq-a">
+          <p>Por supuesto. Si la constitución física del intérprete es más bien pequeña, puedo ajustar la caja a una medida apenas menor y fabricar un mango hecho a medida, garantizando comodidad sin comprometer el sonido.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="contact-info">
+    <div class="section-label reveal">Contacto</div>
+    <h2 class="reveal">Comenzá tu<br><em>encargo</em></h2>
+    <p class="reveal" style="color:rgba(240,234,216,.43); font-size:14px; line-height:1.9; margin-bottom:50px; max-width:400px;">Pablo trabaja con un número limitado de guitarristas por año. Dejá tu consulta y te responderá a la brevedad para comenzar la conversación sobre tu instrumento.</p>
+
+    <div class="contact-detail reveal">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--gold)" fill="none" stroke-width="1.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <div>
+        <div class="contact-label">Instagram</div>
+        <div class="contact-value"><a href="https://www.instagram.com/guitarranz/" target="_blank">@guitarranz</a></div>
+        <div class="contact-sub">Actualizaciones del taller y nuevos proyectos</div>
+      </div>
+    </div>
+
+    <div class="contact-detail reveal">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--gold)" fill="none" stroke-width="1.2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </div>
+      <div>
+        <div class="contact-label">Facebook</div>
+        <div class="contact-value"><a href="https://www.facebook.com/pablo.arranzluthier/" target="_blank">pablo.arranzluthier</a></div>
+        <div class="contact-sub">Seguí el trabajo de Pablo</div>
+      </div>
+    </div>
+
+    <div class="contact-detail reveal">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--gold)" fill="none" stroke-width="1.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div>
+        <div class="contact-label">Taller</div>
+        <div class="contact-value">Buenos Aires, Argentina</div>
+        <div class="contact-sub">Envíos nacionales por Vía Cargo · Internacionales por DHL</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-form reveal">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label>Apellido</label>
+        <input type="text" placeholder="Tu apellido">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="tu@email.com">
+    </div>
+    <div class="form-group">
+      <label>País</label>
+      <input type="text" placeholder="¿Desde dónde escribís?">
+    </div>
+    <div class="form-group">
+      <label>Modelo de interés</label>
+      <select>
+        <option value="">Seleccioná un modelo…</option>
+        <option>Modelo Tradicional Mejorado</option>
+        <option>Modelo Espinetas Flotantes (avanzado)</option>
+        <option>Consulta personalizada</option>
+        <option>Consulta general</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Tu Mensaje</label>
+      <textarea placeholder="Contale a Pablo sobre tu mundo musical, tu estilo de ejecución y lo que buscás en una guitarra…"></textarea>
+    </div>
+    <button class="btn-submit" onclick="handleSubmit(event)">Enviar consulta →</button>
+  </div>
+</section>
+
+<div class="ornament-divider">✦ ✦ ✦</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Arranz <em>Guitars</em></div>
+  <div class="footer-copy">© 2025 Arranz Guitars. Guitarras de concierto hechas a mano. Buenos Aires, Argentina.</div>
+  <div class="footer-social">
+    <a href="https://www.instagram.com/guitarranz/" target="_blank">Instagram</a>
+    <a href="https://www.facebook.com/pablo.arranzluthier/" target="_blank">Facebook</a>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightboxOutside(event)">
+  <button class="lb-close" onclick="closeLightbox()">×</button>
+  <button class="lb-prev" onclick="lightboxNav(-1)">‹</button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-next" onclick="lightboxNav(1)">›</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✦ Mensaje enviado — Pablo te contactará pronto</div>
+
+<script>
+  // Cursor
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  document.addEventListener('mousemove', e => {
+    dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+
+  // Reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => obs.observe(el));
+
+  // Hero parallax
+  window.addEventListener('scroll', () => {
+    const hc = document.querySelector('.hero-content');
+    if (hc) { const s = window.scrollY; hc.style.transform = `translateY(${s*.15}px)`; hc.style.opacity = 1 - s*.0018; }
+  });
+
+  // FAQ
+  function toggleFaq(btn) {
+    const ans = btn.nextElementSibling;
+    const isOpen = ans.classList.contains('open');
+    document.querySelectorAll('.faq-a.open').forEach(a => { a.classList.remove('open'); a.previousElementSibling.classList.remove('open'); });
+    if (!isOpen) { ans.classList.add('open'); btn.classList.add('open'); }
+  }
+
+  // Lightbox
+  const galleryImgs = [
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/462565709_1048969186730119_4703468494068320410_n.jpg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.10.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3048.jpg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-3.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3090.jpg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-1.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3083.jpg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-18-at-18.33.09-2.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/img_3059.jpg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2025-08-18-at-18.33.05.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2024/05/whatsapp-image-2025-08-18-at-18.33.08.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.12-1.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.11-2-1.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.11-1-1.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/whatsapp-image-2025-08-20-at-14.37.10-1-1.jpeg',
+    'https://arranzguitars.wordpress.com/wp-content/uploads/2025/08/fondo-2.jpeg',
+  ];
+  let currentLb = 0;
+  function openLightbox(i) {
+    currentLb = i;
+    document.getElementById('lb-img').src = galleryImgs[i];
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+  function closeLightboxOutside(e) { if (e.target.id === 'lightbox') closeLightbox(); }
+  function lightboxNav(dir) {
+    currentLb = (currentLb + dir + galleryImgs.length) % galleryImgs.length;
+    document.getElementById('lb-img').src = galleryImgs[currentLb];
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') lightboxNav(1);
+    if (e.key === 'ArrowLeft') lightboxNav(-1);
+  });
+
+  // Form
+  function handleSubmit(e) {
+    e.preventDefault();
+    const toast = document.getElementById('toast');
+    toast.style.transform = 'translateY(0)'; toast.style.opacity = '1';
+    setTimeout(() => { toast.style.transform = 'translateY(100px)'; toast.style.opacity = '0'; }, 3500);
+  }
+</script>
+</body>
+</html>
